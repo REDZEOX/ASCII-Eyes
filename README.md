@@ -12,7 +12,7 @@
 
 **An experimental browser-based ASCII video experience, with a soundtrack.**
 
-[Explore the project](https://redzeox.github.io/Eyes/)
+[Explore the project](https://redzeox.github.io/ASCII-Eyes/)
 
 </div>
 
