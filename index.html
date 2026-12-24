@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05040c">
+<title>ASCII Eyes — REDZEOX</title>
+<style>
+:root{color-scheme:dark;--bg:#05040c;--panel:#100e19;--line:#302b3c;--muted:#aaa2b8;--text:#f5f1ff;--accent:#c7a6ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 42%,#171323 0%,var(--bg) 65%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{width:min(1100px,100%);margin:auto;padding:26px 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:clamp(20px,4vw,30px);letter-spacing:.14em;margin:0;font-weight:750}h1 span{color:var(--accent)}.tag{font-size:11px;letter-spacing:.15em;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:999px}main{width:min(1100px,100%);margin:auto;padding:20px;display:flex;flex-direction:column;gap:16px}.stage{width:100%;min-height:260px;display:grid;place-items:center;overflow:hidden;border:1px solid #262130;border-radius:18px;background:#05040c;box-shadow:0 18px 70px #0009;padding:10px;position:relative}canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#05040cdd;color:#d8cbed;text-align:center;padding:20px;font:13px ui-monospace,monospace;letter-spacing:.08em}.overlay button{background:#211a30;border:1px solid var(--accent);color:white;border-radius:10px;padding:11px 18px;font:inherit;letter-spacing:normal;cursor:pointer}.hidden{display:none!important}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.controls button,.music button{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:11px 15px;border-radius:11px;font-size:13px;font-weight:650;cursor:pointer}.controls button:hover,.music button:hover{border-color:var(--accent)}.music{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}.music label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.music input{accent-color:var(--accent);width:110px}.music-status{font-size:11px;color:var(--muted)}.note{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;margin:0 10px 20px}.note b{color:#d9c8ff}video{display:none}@media(max-width:600px){header{padding:18px 15px 6px}main{padding:12px}.stage{padding:6px;min-height:210px;border-radius:12px}.controls button{padding:10px 12px}.tag{font-size:9px}}
+</style></head>
+<body>
+<header><h1><span>ASCII</span> EYES</h1><div class="tag">REDZEOX · WEB EDITION</div></header>
+<main>
+<section class="stage" aria-label="Animated ASCII eyes"><canvas id="screen"></canvas><div class="overlay" id="overlay"><div id="status">LOADING EYES VIDEO…</div><button id="startBtn" class="hidden">▶ Start animation</button></div></section>
+<div class="controls"><button id="play">Ⅱ Pause</button><button id="restart">↻ Replay intro</button><button id="color">Color: ON</button><button id="full">⛶ Fullscreen</button></div>
+<section class="music"><button id="musicToggle">▶ Play song</button><label>Volume <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.65"></label><span class="music-status" id="musicStatus">REDZEOX.mp3 · background music</span></section>
+<p class="note">A video transformed into moving ASCII characters.<br><b>Original character palette · 6-second reveal</b></p>
+</main>
+<video id="source" src="eyes.mp4?v=20261224-2" muted playsinline webkit-playsinline preload="auto" loop></video>
+<audio id="song" src="assets/REDZEOX.mp3" preload="metadata" loop></audio>
+<script>
+(()=>{
+'use strict';
+const video=document.getElementById('source'),canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
+const overlay=document.getElementById('overlay'),status=document.getElementById('status'),startBtn=document.getElementById('startBtn');
+const song=document.getElementById('song'),musicToggle=document.getElementById('musicToggle'),musicVolume=document.getElementById('musicVolume'),musicStatus=document.getElementById('musicStatus');
+const playBtn=document.getElementById('play'),colorBtn=document.getElementById('color');
+const CHARS=" .':-=+*xoO#%@",BG='#05040c',COLS=150,INTRO=6;
+let running=true,color=true,ready=false,started=0,last=0,cols=COLS,rows=1,cw=6,ch=10,off=document.createElement('canvas'),offctx=off.getContext('2d',{willReadFrequently:true}),appear=[];
+function setup(){const vw=video.videoWidth||1280,vh=video.videoHeight||460;const m=document.createElement('canvas').getContext('2d');m.font='bold 8px monospace';cw=Math.ceil(m.measureText('M').width);ch=10;rows=Math.max(1,Math.round(cols*cw*vh/vw/ch));canvas.width=cols*cw;canvas.height=rows*ch;off.width=cols;off.height=rows;ctx.font='bold 8px monospace';ctx.textBaseline='top';appear=Array.from({length:cols*rows},()=>Math.random());ctx.fillStyle=BG;ctx.fillRect(0,0,canvas.width,canvas.height);ready=true;started=performance.now();overlay.classList.add('hidden');}
+function draw(now){requestAnimationFrame(draw);if(!ready||!running||video.paused||video.readyState<2||now-last<55)return;last=now;try{offctx.drawImage(video,0,0,cols,rows);const d=offctx.getImageData(0,0,cols,rows).data;let min=255,max=0;for(let p=0;p<d.length;p+=4){const y=.299*d[p]+.587*d[p+1]+.114*d[p+2];if(y<min)min=y;if(y>max)max=y;}const range=Math.max(max-min,35),reveal=Math.min(1,(now-started)/1000/INTRO);ctx.fillStyle=BG;ctx.fillRect(0,0,canvas.width,canvas.height);for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){const p=(y*cols+x)*4,gray=.299*d[p]+.587*d[p+1]+.114*d[p+2];let v=Math.max(0,Math.min(1,(gray-min)/range));v=Math.pow(v,1.3);let ci=Math.round(v*(CHARS.length-1));if(appear[y*cols+x]>reveal)ci=0;const chx=CHARS[ci];if(chx===' ')continue;let r=230,g=230,b=230;if(color){const rr=d[p],gg=d[p+1],bb=d[p+2],mx=Math.max(rr,gg,bb,1),scale=Math.pow(255/mx,.6);r=Math.min(255,rr*scale);g=Math.min(255,gg*scale);b=Math.min(255,bb*scale);}ctx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;ctx.fillText(chx,x*cw,y*ch);}}}catch(e){console.error('ASCII render:',e);}}
+async function start(){try{if(!ready){if(video.readyState<2)await new Promise((res,rej)=>{video.addEventListener('loadeddata',res,{once:true});video.addEventListener('error',()=>rej(new Error('Video file could not be loaded.')), {once:true});});setup();}await video.play();running=true;playBtn.textContent='Ⅱ Pause';overlay.classList.add('hidden');requestAnimationFrame(draw);}catch(e){status.textContent='Tap below to start, or check that eyes.mp4 is beside index.html.';startBtn.classList.remove('hidden');console.error(e);}}
+video.addEventListener('loadeddata',()=>{if(!ready){setup();video.play().then(()=>requestAnimationFrame(draw)).catch(()=>{status.textContent='Video ready — tap to start animation.';startBtn.classList.remove('hidden');});}});
+video.addEventListener('error',()=>{overlay.classList.remove('hidden');status.textContent='Could not load eyes.mp4. Upload it beside index.html (same folder).';});
+startBtn.addEventListener('click',start);
+playBtn.addEventListener('click',async()=>{if(!ready){await start();return;}if(video.paused){await video.play();running=true;playBtn.textContent='Ⅱ Pause';}else{video.pause();running=false;playBtn.textContent='▶ Play';}});
+document.getElementById('restart').addEventListener('click',async()=>{if(!ready){await start();return;}video.currentTime=0;started=performance.now();await video.play();running=true;playBtn.textContent='Ⅱ Pause';});
+colorBtn.addEventListener('click',()=>{color=!color;colorBtn.textContent='Color: '+(color?'ON':'OFF');});
+document.getElementById('full').addEventListener('click',()=>{const el=document.querySelector('.stage');if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.();});
+musicVolume.addEventListener('input',()=>song.volume=Number(musicVolume.value));song.volume=Number(musicVolume.value);
+musicToggle.addEventListener('click',async()=>{try{if(song.paused){await song.play();musicToggle.textContent='Ⅱ Pause song';musicStatus.textContent='Now playing · loops automatically';}else{song.pause();musicToggle.textContent='▶ Play song';musicStatus.textContent='Song paused';}}catch(e){musicStatus.textContent='Audio unavailable — check assets/REDZEOX.mp3';}});
+song.addEventListener('ended',()=>{musicToggle.textContent='▶ Play song';});
+// Trigger metadata load; playback is muted, so browsers generally allow it.
+video.load();
+})();
+</script></body></html>
